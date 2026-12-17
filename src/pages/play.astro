@@ -1,32 +1,72 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GameEmbed from '../components/GameEmbed.astro';
-
-/**
- * Game configuration. Leave `src` as null until a build exists.
- *   Local build:    '/games/portfolio/index.html'  (files in public/games/portfolio/)
- *   External host:  'https://...'                  (e.g. an itch.io embed URL)
- */
-const game: { src: string | null; title: string; aspectRatio?: string } = {
-  src: null,
-  title: 'My Portfolio',
-};
+import GameViewport from '../components/GameViewport.astro';
+import GameStatus from '../components/GameStatus.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import { game } from '../site.config';
 ---
 
-<BaseLayout title="Play My Portfolio" description="An interactive, playable portfolio.">
-  <h1 class="text-3xl font-bold tracking-tight">Play My Portfolio</h1>
-  {
-    game.src ? (
-      <div class="mt-6">
-        <GameEmbed src={game.src} title={game.title} aspectRatio={game.aspectRatio} />
+<BaseLayout title="Play My Portfolio" description="An interactive, playable portfolio by Kerem Çakıllı.">
+  <div class="container-page pt-8 pb-20 sm:pt-10 sm:pb-28">
+    <a
+      href="/"
+      class="group inline-flex min-h-11 items-center gap-2 font-display text-sm font-medium text-muted hover:text-text"
+    >
+      <Icon name="arrow-left" class="size-4 transition-transform motion-safe:group-hover:-translate-x-0.5" />
+      Back to portfolio
+    </a>
+
+    <div class="mt-6 grid gap-4 sm:mt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
+      <div class="space-y-4">
+        <p class="eyebrow">Interactive</p>
+        <h1 class="font-display text-4xl font-bold leading-[1.02] sm:text-6xl">{game.title}</h1>
       </div>
-    ) : (
-      <div class="mt-6 rounded-lg border border-dashed border-zinc-300 p-8 text-center">
-        <p class="text-lg font-medium">The interactive experience is currently under development.</p>
-        <p class="mt-2 text-zinc-600">
-          In the meantime, you can <a href="/projects/" class="underline">explore the portfolio</a>.
-        </p>
-      </div>
-    )
-  }
+      <p class="max-w-md text-lg text-muted">{game.description}</p>
+    </div>
+
+    <div class="mt-10 sm:mt-12">
+      {
+        game.src ? (
+          <GameEmbed src={game.src} title={game.title} aspectRatio={game.aspectRatio} thumbnail={game.thumbnail} />
+        ) : (
+          <GameViewport aspectRatio={game.aspectRatio}>
+            <GameStatus />
+          </GameViewport>
+        )
+      }
+    </div>
+
+    <div class="mt-12 grid gap-10 border-t border-border pt-10 md:grid-cols-2">
+      <section aria-labelledby="controls-heading" class="space-y-4">
+        <h2 id="controls-heading" class="eyebrow">Controls</h2>
+        {
+          game.controls.length > 0 ? (
+            <dl class="space-y-3">
+              {game.controls.map(({ keys, action }) => (
+                <div class="flex items-center gap-4">
+                  <dt class="flex gap-1.5">
+                    {keys.map((key) => (
+                      <kbd class="min-w-8 rounded border border-border border-b-2 bg-surface px-2 py-1 text-center font-display text-sm">
+                        {key}
+                      </kbd>
+                    ))}
+                  </dt>
+                  <dd class="text-muted">{action}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p class="text-muted">Controls will be listed here when the game is released.</p>
+          )
+        }
+      </section>
+      <section aria-labelledby="classic-heading" class="space-y-4">
+        <h2 id="classic-heading" class="eyebrow">Prefer the classic version?</h2>
+        <p class="text-muted">The full portfolio is also available as a regular website.</p>
+        <Button href="/projects/" variant="secondary" icon="arrow-right">Explore my work</Button>
+      </section>
+    </div>
+  </div>
 </BaseLayout>

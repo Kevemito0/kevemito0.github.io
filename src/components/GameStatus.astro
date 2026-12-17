@@ -1,0 +1,31 @@
+---
+/** The game screen's content while no build exists (or the thumbnail preview). */
+import Icon from './Icon.astro';
+
+interface Props {
+  thumbnail?: string | null;
+}
+const { thumbnail } = Astro.props;
+---
+
+{
+  thumbnail ? (
+    <img
+      src={thumbnail}
+      alt="Screenshot of the portfolio game"
+      width="1600"
+      height="900"
+      loading="lazy"
+      decoding="async"
+      class="absolute inset-0 size-full object-cover"
+    />
+  ) : (
+    <div class="flex size-full flex-col items-center justify-center gap-4 p-6 text-center">
+      <Icon name="gamepad" class="size-10 text-accent sm:size-12" />
+      <div class="space-y-1">
+        <p class="font-display text-lg font-semibold sm:text-xl">Under development</p>
+        <p class="text-sm text-muted">The interactive experience is being built.</p>
+      </div>
+    </div>
+  )
+}

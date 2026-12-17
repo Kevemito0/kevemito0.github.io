@@ -17,6 +17,7 @@ The site will offer two experiences:
 | TypeScript 6 (strict) | Type safety; checked with `@astrojs/check` |
 | Tailwind CSS 4 | Styling via the `@tailwindcss/vite` plugin |
 | Astro Content Collections | Project entries written in Markdown |
+| Space Grotesk + Inter (Fontsource, OFL-1.1) | Self-hosted fonts — no third-party font requests |
 | GitHub Actions + GitHub Pages | Free build and hosting |
 
 No backend, database, CMS, or paid service. No UI framework (React etc.) is installed.
@@ -57,16 +58,34 @@ The production URL is set in `astro.config.mjs` (`site`). Because this is a user
 │   ├── images/                    # Project images
 │   └── favicon.svg
 ├── src/
-│   ├── components/                # SiteNav, GameEmbed
+│   ├── components/                # Reusable UI (see "Design system")
 │   ├── content/projects/          # One Markdown file per project
 │   ├── content.config.ts          # Content collection schema
 │   ├── layouts/BaseLayout.astro   # Shared page shell (head, header, nav, footer)
 │   ├── pages/                     # File-based routes: /, /about, /projects, /play
-│   └── styles/global.css          # Tailwind entry point
+│   ├── site.config.ts             # Name, verified links, resume, game settings
+│   └── styles/global.css          # Design tokens + Tailwind entry point
 ├── astro.config.mjs
 ├── AGENTS.md                      # Rules for AI coding sessions
 └── package.json
 ```
+
+## Design system
+
+- **Tokens** — all colors, fonts, and the page width are CSS variables in the `@theme` block of `src/styles/global.css`. Change them there; every component follows. Helpers defined there: `container-page`, `section-space`, `eyebrow`, `dot-grid`.
+- **Components** (`src/components/`):
+  - `Button` — primary / secondary / ghost; renders a link or a button.
+  - `SectionHeading` — eyebrow label, heading, optional "view all" link.
+  - `ProjectCard` — cover image (or placeholder), meta, tags, links; takes an optional `href` for future case-study pages.
+  - `EmptyState` — shown when a list has no entries yet.
+  - `SiteNav` (collapsible on mobile) and `SiteFooter`.
+  - `PlayFeature` (home page section), `GameViewport` (framed game screen), `GameStatus` (under-development / thumbnail), `GameEmbed` (click-to-load iframe + fullscreen).
+  - `Icon` — small inline SVG set (Lucide paths).
+- **Motion** — only short hover/press transitions and CSS cross-page fades; all disabled under `prefers-reduced-motion`.
+
+## Site information
+
+`src/site.config.ts` holds the name, role, verified profile links (`socials`), the resume path (`resumeUrl`), and the game settings. Empty values are not rendered, so no broken buttons appear.
 
 ## Adding portfolio content
 
@@ -81,12 +100,16 @@ Documents such as a resume go in `public/documents/` and are linked as `/documen
 
 ## Integrating a web game
 
-`/play` uses `src/components/GameEmbed.astro`, which shows a **Play** button and creates the game `<iframe>` only when the visitor clicks it, so game files are never downloaded on page load. Set the source in the `game` object at the top of `src/pages/play.astro`:
+`/play` uses `src/components/GameEmbed.astro`, which shows a **Play** button and creates the game `<iframe>` only when the visitor clicks it, so game files are never downloaded on page load. Configure it in the `game` object in `src/site.config.ts`:
 
 ```ts
-const game = { src: '/games/portfolio/index.html', title: 'My Portfolio' }; // local build
-const game = { src: 'https://<external-host>/embed/…', title: 'My Portfolio' }; // external host
+src: '/games/portfolio/index.html',      // local build, or
+src: 'https://<external-host>/embed/…',  // external host
+thumbnail: '/images/game/thumbnail.png', // optional real screenshot
+controls: [{ keys: ['W', 'A', 'S', 'D'], action: 'Move' }],
 ```
+
+While `src` is `null`, the home page and `/play` show an "Under development" state.
 
 ### Local hosting (in `public/games/`)
 

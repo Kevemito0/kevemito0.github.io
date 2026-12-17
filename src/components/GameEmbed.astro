@@ -7,37 +7,69 @@
  *   - a local build in /public/games/<name>/index.html  -> "/games/<name>/index.html"
  *   - an external host (e.g. itch.io embed URL)          -> "https://..."
  */
+import GameViewport from './GameViewport.astro';
+import Icon from './Icon.astro';
+
 interface Props {
   src: string;
   title: string;
   /** Width / height ratio of the game canvas. Defaults to 16:9. */
   aspectRatio?: string;
+  /** Real screenshot shown behind the Play button (optional). */
+  thumbnail?: string | null;
 }
 
-const { src, title, aspectRatio = '16 / 9' } = Astro.props;
+const { src, title, aspectRatio = '16 / 9', thumbnail } = Astro.props;
 ---
 
-<div
-  class="game-embed relative w-full overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100"
-  style={`aspect-ratio: ${aspectRatio};`}
-  data-src={src}
-  data-title={title}
->
-  <div class="game-embed-placeholder flex h-full flex-col items-center justify-center gap-3 p-4 text-center">
-    <p class="text-sm text-zinc-600">The game loads only when you choose to play.</p>
+<div class="game-embed" data-src={src} data-title={title}>
+  <GameViewport aspectRatio={aspectRatio}>
+    <div class:list={['game-embed-stage absolute inset-0', thumbnail && 'bg-black']}>
+      {
+        thumbnail && (
+          <img
+            src={thumbnail}
+            alt=""
+            width="1600"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            class="absolute inset-0 size-full object-cover opacity-60"
+          />
+        )
+      }
+      <div
+        class="game-embed-placeholder relative flex size-full flex-col items-center justify-center gap-4 p-4 text-center"
+      >
+        <button
+          type="button"
+          class="game-embed-start group inline-flex min-h-12 items-center gap-2.5 rounded-md bg-accent px-6 py-3 font-display text-lg font-semibold text-on-accent transition-[background-color,transform] hover:bg-accent-strong active:scale-[0.97] motion-reduce:active:scale-100"
+        >
+          <Icon name="gamepad" class="size-5" />
+          Play now<span class="sr-only">: {title}</span>
+        </button>
+        <p class="text-sm text-muted">The game loads only when you press Play.</p>
+      </div>
+    </div>
+  </GameViewport>
+  <div class="mt-4 flex justify-end">
     <button
       type="button"
-      class="game-embed-start rounded-md bg-zinc-900 px-5 py-2.5 font-medium text-white hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+      class="game-embed-fullscreen hidden min-h-11 items-center gap-2 rounded-md border border-border px-4 font-display text-sm font-medium hover:border-muted hover:bg-surface"
     >
-      Play {title}
+      <Icon name="maximize" class="size-4" />
+      Fullscreen
     </button>
   </div>
 </div>
 
 <script>
   for (const container of document.querySelectorAll<HTMLElement>('.game-embed')) {
-    const button = container.querySelector<HTMLButtonElement>('.game-embed-start');
-    button?.addEventListener('click', () => {
+    const stage = container.querySelector<HTMLElement>('.game-embed-stage');
+    const start = container.querySelector<HTMLButtonElement>('.game-embed-start');
+    const fullscreen = container.querySelector<HTMLButtonElement>('.game-embed-fullscreen');
+
+    start?.addEventListener('click', () => {
       const iframe = document.createElement('iframe');
       iframe.src = container.dataset.src ?? '';
       iframe.title = container.dataset.title ?? 'Game';
@@ -45,8 +77,15 @@ const { src, title, aspectRatio = '16 / 9' } = Astro.props;
       // Fullscreen + gamepad are commonly used by Godot and Unity web builds.
       iframe.allow = 'fullscreen; autoplay; gamepad';
       iframe.allowFullscreen = true;
-      container.replaceChildren(iframe);
+      stage?.replaceChildren(iframe);
       iframe.focus();
+
+      if (fullscreen && document.fullscreenEnabled) {
+        fullscreen.classList.replace('hidden', 'inline-flex');
+        fullscreen.addEventListener('click', () => {
+          iframe.requestFullscreen().catch(() => {});
+        });
+      }
     });
   }
 </script>

@@ -1,18 +1,20 @@
 ---
+import '@fontsource-variable/space-grotesk/wght.css';
+import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
 import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site } from '../site.config';
+// Preload the Latin headline font so the large hero type doesn't shift on load.
+import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const {
-  title,
-  description = 'Personal Game Development & Design Portfolio of Kerem Çakıllı.',
-} = Astro.props;
-const siteName = 'Kerem Çakıllı';
-const pageTitle = title === siteName ? title : `${title} | ${siteName}`;
+const { title, description = site.description } = Astro.props;
+const pageTitle = title === site.name ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -22,32 +24,35 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#101114" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body class="flex min-h-screen flex-col bg-white text-zinc-900 antialiased">
+  <body class="flex min-h-screen flex-col bg-bg text-text antialiased">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-zinc-900 focus:px-3 focus:py-2 focus:text-white"
+      class="sr-only z-50 focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-medium focus:text-on-accent"
       >Skip to content</a
     >
-    <header class="border-b border-zinc-200">
-      <div
-        class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <a href="/" class="font-semibold tracking-tight">{siteName}</a>
+    <header class="sticky top-0 z-40 border-b border-border bg-bg">
+      <div class="container-page relative flex min-h-16 items-center justify-between gap-4">
+        <a
+          href="/"
+          class="flex min-h-11 items-center font-display text-xl font-bold tracking-tight"
+          aria-label={`${site.name}, home`}
+        >
+          {site.monogram}<span class="text-accent">.</span>
+        </a>
         <SiteNav />
       </div>
     </header>
-    <main id="main" class="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
+    <main id="main" class="flex-1">
       <slot />
     </main>
-    <footer class="border-t border-zinc-200">
-      <div class="mx-auto max-w-4xl px-4 py-6 text-sm text-zinc-500">
-        © {new Date().getFullYear()} {siteName}
-      </div>
-    </footer>
+    <SiteFooter />
   </body>
 </html>

@@ -19,3 +19,4 @@ Project: static personal portfolio for Kerem Çakıllı (game design & developme
 - Project content: Markdown in `src/content/projects/`, schema in `src/content.config.ts`.
 - Static files: `public/images/`, `public/documents/`, `public/games/`; reference with root-relative paths (`/images/...`).
 - Shared page shell: `src/layouts/BaseLayout.astro`; navigation: `src/components/SiteNav.astro`.
+- Design tokens live in `src/styles/global.css` (`@theme`); site info and game settings in `src/site.config.ts`. Reuse existing components before adding new ones.

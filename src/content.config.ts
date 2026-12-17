@@ -11,6 +11,7 @@ const projects = defineCollection({
     summary: z.string(),
     engine: z.enum(['Unity', 'Godot', 'Roblox', 'Other']).optional(),
     role: z.string().optional(),
+    status: z.string().optional(), // e.g. "Released", "Prototype", "In development"
     year: z.number().int().optional(),
     tags: z.array(z.string()).default([]),
     cover: z.string().optional(), // path under /public, e.g. /images/my-game/cover.png

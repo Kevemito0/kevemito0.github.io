@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../site.config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border">
+  <div
+    class="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div class="space-y-1">
+      <p class="font-display font-semibold">
+        {site.monogram}<span class="text-accent">.</span>
+      </p>
+      <p class="text-sm text-muted">© {year} {site.name}</p>
+    </div>
+    {
+      site.socials.length > 0 && (
+        <ul class="-ml-3 flex gap-1 sm:ml-0 sm:-mr-3" aria-label="Profiles">
+          {site.socials.map((social) => (
+            <li>
+              <a
+                href={social.url}
+                class="flex size-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-text"
+                {...(social.url.startsWith('http')
+                  ? { target: '_blank', rel: 'noopener noreferrer' }
+                  : {})}
+              >
+                <Icon name={social.icon} class="size-5" />
+                <span class="sr-only">{social.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</footer>

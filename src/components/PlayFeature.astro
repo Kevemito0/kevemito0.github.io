@@ -1,0 +1,38 @@
+---
+import Button from './Button.astro';
+import GameViewport from './GameViewport.astro';
+import GameStatus from './GameStatus.astro';
+import { game } from '../site.config';
+
+const isAvailable = Boolean(game.src);
+---
+
+<section aria-labelledby="play-heading" class="container-page section-space pt-0 sm:pt-0">
+  <div
+    class="grid items-center gap-10 rounded-xl border border-border bg-surface/40 p-6 sm:p-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:p-14"
+  >
+    <div class="space-y-6">
+      <p class="eyebrow">02 — Interactive</p>
+      <h2 id="play-heading" class="font-display text-4xl font-semibold leading-[1.02] sm:text-5xl">
+        Play My Portfolio
+      </h2>
+      <p class="max-w-md text-lg text-muted">
+        {game.description} An optional way to explore — the full portfolio is always one click away.
+      </p>
+      <p class="inline-flex items-center gap-2 font-display text-sm font-medium">
+        <span
+          aria-hidden="true"
+          class:list={['size-2 rounded-full', isAvailable ? 'bg-accent' : 'bg-muted']}></span>
+        {isAvailable ? 'Playable in your browser' : 'Status: in development'}
+      </p>
+      <div>
+        <Button href="/play/" icon="arrow-right">
+          {isAvailable ? 'Play now' : 'Explore experience'}
+        </Button>
+      </div>
+    </div>
+    <GameViewport aspectRatio={game.aspectRatio}>
+      <GameStatus thumbnail={game.thumbnail} />
+    </GameViewport>
+  </div>
+</section>

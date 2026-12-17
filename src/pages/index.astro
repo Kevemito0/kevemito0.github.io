@@ -1,31 +1,111 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import PlayFeature from '../components/PlayFeature.astro';
+import { site } from '../site.config';
+
+const featured = (await getCollection('projects', ({ data }) => !data.draft && data.featured))
+  .sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0))
+  .slice(0, 4);
+
+const facts = [
+  { label: 'Education', value: 'Computer Engineering, Bahçeşehir University' },
+  { label: 'Engines', value: 'Unity · Godot · Roblox' },
+  { label: 'Focus', value: 'Game design & development' },
+];
 ---
 
-<BaseLayout title="Kerem Çakıllı">
-  <section class="space-y-4">
-    <p class="text-sm font-medium uppercase tracking-wide text-zinc-500">Work in progress</p>
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Kerem Çakıllı</h1>
-    <p class="max-w-2xl text-lg text-zinc-700">
-      Computer Engineering graduate from Bahçeşehir University, focused on game design and game
-      development with Unity, Godot, and Roblox.
-    </p>
+<BaseLayout title={site.name}>
+  <!-- Hero -->
+  <section aria-labelledby="hero-heading" class="container-page pt-16 pb-14 sm:pt-24 sm:pb-20 lg:pt-28">
+    <h1 id="hero-heading" class="font-display font-bold uppercase leading-[0.88] tracking-[-0.045em]">
+      <span class="block text-[clamp(3.25rem,13.5vw,10.5rem)]">Kerem</span>
+      <span class="block text-[clamp(3.25rem,13.5vw,10.5rem)]">
+        Çakıllı<span
+          aria-hidden="true"
+          class="ml-[0.06em] inline-block size-[0.16em] bg-accent align-baseline"></span>
+      </span>
+      <span class="sr-only"> — </span>
+      <span
+        class="mt-6 block text-[clamp(1.375rem,3.2vw,2.25rem)] font-medium normal-case tracking-[-0.02em] text-accent sm:mt-8"
+      >
+        {site.role}
+      </span>
+    </h1>
+
+    <div class="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+      <div class="space-y-8">
+        <p class="max-w-xl text-lg text-muted sm:text-xl">
+          Computer Engineering graduate from Bahçeşehir University, exploring game mechanics,
+          interactive storytelling, and creative experiences with Unity, Godot, and Roblox.
+        </p>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <Button href="/projects/" icon="arrow-right">Explore my work</Button>
+          <Button href="/play/" variant="secondary" icon="gamepad" iconPosition="start">
+            Play my portfolio
+          </Button>
+        </div>
+      </div>
+      <dl class="grid gap-px overflow-hidden rounded-lg border border-border bg-border text-sm">
+        {
+          facts.map(({ label, value }) => (
+            <div class="flex flex-col gap-1 bg-bg px-5 py-4 sm:flex-row sm:gap-4">
+              <dt class="eyebrow w-24 shrink-0 pt-0.5 text-xs">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </section>
 
-  <section aria-label="Choose how to explore" class="mt-10 grid gap-4 sm:grid-cols-2">
-    <a
-      href="/projects/"
-      class="block rounded-lg border border-zinc-200 p-6 hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-    >
-      <h2 class="text-xl font-semibold">Explore Portfolio</h2>
-      <p class="mt-2 text-zinc-600">Projects, education, skills, and contact information.</p>
-    </a>
-    <a
-      href="/play/"
-      class="block rounded-lg border border-zinc-200 p-6 hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-    >
-      <h2 class="text-xl font-semibold">Play My Portfolio</h2>
-      <p class="mt-2 text-zinc-600">An interactive, playable version of this portfolio.</p>
-    </a>
+  <!-- Selected work -->
+  <section aria-labelledby="work-heading" class="container-page section-space pt-4 sm:pt-6">
+    <SectionHeading
+      id="work-heading"
+      eyebrow="01 — Selected work"
+      title="Selected Work"
+      link={featured.length > 0 ? { href: '/projects/', label: 'View all projects' } : undefined}
+    />
+    {
+      featured.length > 0 ? (
+        <ul class="mt-10 grid gap-6 md:grid-cols-2">
+          {featured.map((project) => (
+            <li>
+              <ProjectCard project={project} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState title="Projects are on their way" class="mt-10">
+          <p>Selected projects are being documented and will appear here soon.</p>
+        </EmptyState>
+      )
+    }
+  </section>
+
+  <PlayFeature />
+
+  <!-- About preview -->
+  <section aria-labelledby="about-heading" class="container-page section-space pt-0 sm:pt-0">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+      <div class="space-y-3">
+        <p class="eyebrow">03 — About</p>
+        <h2 id="about-heading" class="font-display text-3xl font-semibold sm:text-4xl">
+          About me
+        </h2>
+      </div>
+      <div class="space-y-6">
+        <p class="text-xl leading-relaxed sm:text-2xl">
+          I'm a Computer Engineering graduate from Bahçeşehir University with a focus on game
+          design and game development, working with Unity, Godot, and Roblox.
+        </p>
+        <Button href="/about/" variant="ghost" icon="arrow-right">More about me</Button>
+      </div>
+    </div>
   </section>
 </BaseLayout>

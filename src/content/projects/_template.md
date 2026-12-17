@@ -5,6 +5,7 @@ title: "Project title"
 summary: "One-sentence description."
 engine: "Godot"
 role: "Solo developer"
+status: "Prototype"
 year: 2025
 tags: ["2D", "Platformer"]
 cover: "/images/project-slug/cover.png"
