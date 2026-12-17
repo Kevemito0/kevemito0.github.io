@@ -1,0 +1,52 @@
+---
+/**
+ * Click-to-load game embed.
+ *
+ * Nothing heavy is downloaded until the visitor presses "Play": the iframe is
+ * only created on click. `src` can be either:
+ *   - a local build in /public/games/<name>/index.html  -> "/games/<name>/index.html"
+ *   - an external host (e.g. itch.io embed URL)          -> "https://..."
+ */
+interface Props {
+  src: string;
+  title: string;
+  /** Width / height ratio of the game canvas. Defaults to 16:9. */
+  aspectRatio?: string;
+}
+
+const { src, title, aspectRatio = '16 / 9' } = Astro.props;
+---
+
+<div
+  class="game-embed relative w-full overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100"
+  style={`aspect-ratio: ${aspectRatio};`}
+  data-src={src}
+  data-title={title}
+>
+  <div class="game-embed-placeholder flex h-full flex-col items-center justify-center gap-3 p-4 text-center">
+    <p class="text-sm text-zinc-600">The game loads only when you choose to play.</p>
+    <button
+      type="button"
+      class="game-embed-start rounded-md bg-zinc-900 px-5 py-2.5 font-medium text-white hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+    >
+      Play {title}
+    </button>
+  </div>
+</div>
+
+<script>
+  for (const container of document.querySelectorAll<HTMLElement>('.game-embed')) {
+    const button = container.querySelector<HTMLButtonElement>('.game-embed-start');
+    button?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = container.dataset.src ?? '';
+      iframe.title = container.dataset.title ?? 'Game';
+      iframe.className = 'absolute inset-0 h-full w-full border-0';
+      // Fullscreen + gamepad are commonly used by Godot and Unity web builds.
+      iframe.allow = 'fullscreen; autoplay; gamepad';
+      iframe.allowFullscreen = true;
+      container.replaceChildren(iframe);
+      iframe.focus();
+    });
+  }
+</script>

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameEmbed from '../components/GameEmbed.astro';
+
+/**
+ * Game configuration. Leave `src` as null until a build exists.
+ *   Local build:    '/games/portfolio/index.html'  (files in public/games/portfolio/)
+ *   External host:  'https://...'                  (e.g. an itch.io embed URL)
+ */
+const game: { src: string | null; title: string; aspectRatio?: string } = {
+  src: null,
+  title: 'My Portfolio',
+};
+---
+
+<BaseLayout title="Play My Portfolio" description="An interactive, playable portfolio.">
+  <h1 class="text-3xl font-bold tracking-tight">Play My Portfolio</h1>
+  {
+    game.src ? (
+      <div class="mt-6">
+        <GameEmbed src={game.src} title={game.title} aspectRatio={game.aspectRatio} />
+      </div>
+    ) : (
+      <div class="mt-6 rounded-lg border border-dashed border-zinc-300 p-8 text-center">
+        <p class="text-lg font-medium">The interactive experience is currently under development.</p>
+        <p class="mt-2 text-zinc-600">
+          In the meantime, you can <a href="/projects/" class="underline">explore the portfolio</a>.
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>
