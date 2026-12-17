@@ -1,39 +1,51 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import EmptyState from '../../components/EmptyState.astro';
-import Button from '../../components/Button.astro';
+import { getProjects, projectUrl } from '../../utils/projects';
 
-// Featured first, then newest first.
-const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) =>
-    Number(b.data.featured) - Number(a.data.featured) || (b.data.year ?? 0) - (a.data.year ?? 0),
-);
+const games = await getProjects('game');
+const software = await getProjects('software');
 ---
 
 <BaseLayout title="Projects" description="Game development and design projects by Kerem Çakıllı.">
   <div class="container-page pt-14 pb-20 sm:pt-20 sm:pb-28">
     <SectionHeading as="h1" eyebrow="Work" title="Projects" />
+
+    <!-- Games: the main portfolio -->
+    <section aria-labelledby="games-heading" class="mt-10">
+      <h2 id="games-heading" class="sr-only">Games</h2>
+      {
+        games.length > 0 ? (
+          <ul class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {games.map((project) => (
+              <li>
+                <ProjectCard project={project} href={projectUrl(project)} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="Projects are on their way">
+            <p>Game projects are being documented and will be published here soon.</p>
+          </EmptyState>
+        )
+      }
+    </section>
+
+    <!-- Software engineering projects (hidden until at least one is published) -->
     {
-      projects.length > 0 ? (
-        <ul class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project) => (
-            <li>
-              <ProjectCard project={project} headingLevel="h2" />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title="Projects are on their way" class="mt-10">
-          <p>Game projects are being documented and will be published here soon.</p>
-          <div class="mt-6">
-            <Button href="/play/" variant="secondary" icon="gamepad" iconPosition="start">
-              Play My Portfolio
-            </Button>
-          </div>
-        </EmptyState>
+      software.length > 0 && (
+        <section aria-labelledby="software-heading" class="mt-20 sm:mt-28">
+          <SectionHeading id="software-heading" eyebrow="Beyond games" title="Software Engineering" />
+          <ul class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {software.map((project) => (
+              <li>
+                <ProjectCard project={project} href={projectUrl(project)} variant="compact" />
+              </li>
+            ))}
+          </ul>
+        </section>
       )
     }
   </div>

@@ -16,7 +16,8 @@ Project: static personal portfolio for Kerem Çakıllı (game design & developme
 ## Conventions
 
 - English is the site language.
-- Project content: Markdown in `src/content/projects/`, schema in `src/content.config.ts`.
+- Project content: Markdown in `src/content/projects/`, schema in `src/content.config.ts`, screenshots in `src/assets/projects/<slug>/`. Keep CONTENT_GUIDE.md accurate when changing the schema.
+- Be transparent about AI assistance and third-party assets (`credits` field). Never publish the owner's phone number or other private CV details; email and CV stay `null` until the owner approves.
 - Static files: `public/images/`, `public/documents/`, `public/games/`; reference with root-relative paths (`/images/...`).
 - Shared page shell: `src/layouts/BaseLayout.astro`; navigation: `src/components/SiteNav.astro`.
 - Design tokens live in `src/styles/global.css` (`@theme`); site info and game settings in `src/site.config.ts`. Reuse existing components before adding new ones.

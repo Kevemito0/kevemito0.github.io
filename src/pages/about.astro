@@ -1,117 +1,139 @@
 ---
+/**
+ * About page. All content comes from `site` and `about` in src/site.config.ts.
+ * Sections with no entries are hidden automatically.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import { site } from '../site.config';
+import { site, about } from '../site.config';
 
-/* Only verified information. Empty sections show a neutral "coming soon" line. */
-const education = [
-  { degree: 'Computer Engineering', school: 'Bahçeşehir University', note: 'Graduate' },
-];
-const engines = ['Unity', 'Godot', 'Roblox'];
-const skills: string[] = [];
-const interests = ['Game design', 'Game development'];
-const contactLinks = site.socials;
+// Education, internships, and training share the same list layout.
+const timelines = [
+  { id: 'education', title: 'Education', items: about.education.map((e) => ({ title: e.degree, organization: e.school, period: e.period, details: e.details })) },
+  { id: 'internships', title: 'Internships', items: about.internships },
+  { id: 'training', title: 'Professional training', items: about.training },
+].filter((section) => section.items.length > 0);
+
+const skills = about.skills.filter((group) => group.items.length > 0);
 ---
 
 <BaseLayout
   title="About"
-  description="About Kerem Çakıllı — Computer Engineering graduate focused on game design and development."
+  description="About Kerem Çakıllı — Computer Engineering graduate focused on game development and game design."
 >
-  <div class="container-page pt-14 pb-6 sm:pt-20">
-    <SectionHeading as="h1" eyebrow="About" title="Kerem Çakıllı" />
-    <p class="mt-8 max-w-3xl text-xl leading-relaxed sm:text-2xl">
-      I'm a Computer Engineering graduate from Bahçeşehir University, interested in game design
-      and game development, with experience in Unity, Godot, and Roblox.
-    </p>
+  <div class="container-page pt-14 sm:pt-20">
+    <SectionHeading as="h1" eyebrow="About" title={site.name} />
+
+    <div class="mt-8 max-w-3xl space-y-5 text-lg leading-relaxed sm:text-xl">
+      {about.bio.map((paragraph, i) => <p class:list={[i > 0 && 'text-muted']}>{paragraph}</p>)}
+    </div>
+
+    <!-- Profiles, CV, email: only what is configured -->
+    <ul class="mt-8 flex flex-wrap gap-3" aria-label="Profiles and contact">
+      {
+        site.resumeUrl && (
+          <li>
+            <Button href={site.resumeUrl} icon="file" iconPosition="start" download>
+              Download CV (PDF)
+            </Button>
+          </li>
+        )
+      }
+      {
+        site.email && (
+          <li>
+            <Button href={`mailto:${site.email}`} variant="secondary" icon="mail" iconPosition="start">
+              {site.email}
+            </Button>
+          </li>
+        )
+      }
+      {
+        site.socials.map((link) => (
+          <li>
+            <Button href={link.url} variant="secondary" icon={link.icon} iconPosition="start" external>
+              {link.label}
+            </Button>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 
-  <div class="container-page section-space grid gap-x-14 gap-y-14 pt-10 md:grid-cols-2">
-    <section aria-labelledby="education-heading" class="space-y-5">
-      <h2 id="education-heading" class="eyebrow">Education</h2>
-      <ul class="space-y-4">
-        {
-          education.map((item) => (
-            <li class="rounded-lg border border-border bg-surface p-5">
-              <p class="font-display text-lg font-semibold">{item.degree}</p>
-              <p class="text-muted">
-                {item.school} · {item.note}
-              </p>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section aria-labelledby="engines-heading" class="space-y-5">
-      <h2 id="engines-heading" class="eyebrow">Game engines</h2>
-      <ul class="grid grid-cols-3 gap-3">
-        {
-          engines.map((engine) => (
-            <li class="rounded-lg border border-border bg-surface px-4 py-5 text-center font-display text-lg font-semibold">
-              {engine}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section aria-labelledby="interests-heading" class="space-y-5">
-      <h2 id="interests-heading" class="eyebrow">Interests</h2>
-      <ul class="space-y-2 text-lg">
-        {
-          interests.map((interest) => (
-            <li class="flex items-center gap-3">
-              <span aria-hidden="true" class="size-1.5 bg-accent" />
-              {interest}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section aria-labelledby="skills-heading" class="space-y-5">
-      <h2 id="skills-heading" class="eyebrow">Technical skills</h2>
-      {
-        skills.length > 0 ? (
-          <ul class="flex flex-wrap gap-x-4 gap-y-2 text-lg">
-            {skills.map((skill) => <li>{skill}</li>)}
-          </ul>
-        ) : (
-          <p class="text-muted">A detailed skills list is coming soon.</p>
-        )
-      }
-    </section>
-
-    <section aria-labelledby="resume-heading" class="space-y-5">
-      <h2 id="resume-heading" class="eyebrow">Resume</h2>
-      {
-        site.resumeUrl ? (
-          <Button href={site.resumeUrl} icon="file" iconPosition="start" download>
-            Download resume (PDF)
-          </Button>
-        ) : (
-          <p class="text-muted">A downloadable resume will be available soon.</p>
-        )
-      }
-    </section>
-
-    <section aria-labelledby="contact-heading" class="space-y-5">
-      <h2 id="contact-heading" class="eyebrow">Find me</h2>
-      {
-        contactLinks.length > 0 ? (
-          <ul class="flex flex-wrap gap-3">
-            {contactLinks.map((link) => (
-              <li>
-                <Button href={link.url} variant="secondary" icon={link.icon} iconPosition="start" external={link.url.startsWith('http')}>
-                  {link.label}
-                </Button>
+  <div class="container-page section-space grid gap-x-14 gap-y-14 md:grid-cols-2">
+    {
+      about.interests.length > 0 && (
+        <section aria-labelledby="interests-heading" class="space-y-5 md:col-span-2">
+          <h2 id="interests-heading" class="eyebrow">Areas of interest</h2>
+          <ul class="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+            {about.interests.map((interest) => (
+              <li class="flex items-center gap-3 bg-bg px-5 py-4 font-display font-medium">
+                <span aria-hidden="true" class="size-1.5 shrink-0 bg-accent" />
+                {interest}
               </li>
             ))}
           </ul>
-        ) : null
-      }
-      <p class="text-muted">Contact details will be added soon.</p>
-    </section>
+        </section>
+      )
+    }
+
+    {
+      timelines.map((section) => (
+        <section aria-labelledby={`${section.id}-heading`} class="space-y-5">
+          <h2 id={`${section.id}-heading`} class="eyebrow">{section.title}</h2>
+          <ul class="space-y-4">
+            {section.items.map((item) => (
+              <li class="rounded-lg border border-border bg-surface p-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <p class="font-display text-lg font-semibold">{item.title}</p>
+                  {item.period && <p class="text-sm text-muted">{item.period}</p>}
+                </div>
+                <p class="text-muted">{item.organization}</p>
+                {item.details && <p class="mt-3 text-sm text-muted">{item.details}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    {
+      skills.length > 0 && (
+        <section aria-labelledby="skills-heading" class="space-y-5">
+          <h2 id="skills-heading" class="eyebrow">Technical skills</h2>
+          <dl class="space-y-5">
+            {skills.map((group) => (
+              <div class="space-y-2">
+                <dt class="font-display font-semibold">{group.group}</dt>
+                <dd>
+                  <ul class="flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <li class="rounded-md border border-border px-3 py-1.5 text-sm">{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+
+    {
+      about.languages.length > 0 && (
+        <section aria-labelledby="languages-heading" class="space-y-5">
+          <h2 id="languages-heading" class="eyebrow">Languages</h2>
+          <dl class="divide-y divide-border rounded-lg border border-border">
+            {about.languages.map(({ language, level }) => (
+              <div class="flex justify-between gap-4 px-5 py-3.5">
+                <dt class="font-medium">{language}</dt>
+                <dd class="text-muted">{level}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
   </div>
 </BaseLayout>

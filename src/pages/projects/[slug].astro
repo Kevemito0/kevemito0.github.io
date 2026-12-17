@@ -1,0 +1,221 @@
+---
+/**
+ * Project case-study page. One page is generated for every published
+ * Markdown file in src/content/projects/ (e.g. /projects/kersurvivors/).
+ * Every section is hidden when its field is empty.
+ */
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectVideo from '../../components/ProjectVideo.astro';
+import { getProjects, projectUrl, type Project } from '../../utils/projects';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const data = project.data;
+const { Content } = await render(project);
+const hasOverview = project.body?.trim().length;
+
+const facts = [
+  { label: 'Status', value: data.status },
+  { label: 'Type', value: data.projectType },
+  { label: 'Engine', value: data.engine },
+  { label: 'Platform', value: data.platform !== data.engine ? data.platform : undefined },
+  { label: 'Role', value: data.role },
+  { label: 'Year', value: data.year?.toString() },
+  { label: 'Team', value: data.team },
+].filter((fact) => fact.value);
+
+// Full-size versions for the gallery links.
+const gallery = await Promise.all(
+  data.gallery.map(async (item) => ({
+    ...item,
+    full: await getImage({ src: item.image, width: 1920, format: 'webp' }),
+  })),
+);
+
+// "Next project" within the same category (wraps around).
+const siblings = await getProjects(data.category);
+const index = siblings.findIndex((p) => p.id === project.id);
+const next = siblings.length > 1 ? siblings[(index + 1) % siblings.length] : undefined;
+---
+
+<BaseLayout title={data.title} description={data.summary}>
+  <article class="container-page pt-8 pb-20 sm:pt-10 sm:pb-28">
+    <a
+      href="/projects/"
+      class="group inline-flex min-h-11 items-center gap-2 font-display text-sm font-medium text-muted hover:text-text"
+    >
+      <Icon name="arrow-left" class="size-4 transition-transform motion-safe:group-hover:-translate-x-0.5" />
+      All projects
+    </a>
+
+    <!-- Header -->
+    <header class="mt-6 space-y-5 sm:mt-8">
+      <p class="eyebrow">
+        {data.category === 'software' ? 'Software project' : (data.projectType ?? 'Game project')}
+        {data.status && <span> · {data.status}</span>}
+      </p>
+      <h1 class="font-display text-4xl font-bold leading-[1.02] sm:text-6xl">{data.title}</h1>
+      <p class="max-w-3xl text-lg text-muted sm:text-xl">{data.summary}</p>
+      {
+        data.links.length > 0 && (
+          <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
+            {data.links.map((link, i) => (
+              <Button href={link.url} external variant={i === 0 ? 'primary' : 'secondary'} icon="arrow-up-right">
+                {link.label}
+              </Button>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      data.cover && (
+        <Image
+          src={data.cover}
+          alt={data.coverAlt ?? ''}
+          widths={[640, 1024, 1440, 1920]}
+          sizes="(min-width: 1152px) 1072px, 100vw"
+          loading="eager"
+          class="mt-10 aspect-video w-full rounded-lg border border-border object-cover sm:mt-12"
+        />
+      )
+    }
+
+    <div class="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-16">
+      <!-- Main column -->
+      <div class="min-w-0 space-y-14">
+        {
+          hasOverview && (
+            <section aria-labelledby="overview-heading" class="space-y-5">
+              <h2 id="overview-heading" class="eyebrow">Overview</h2>
+              <div class="prose-content">
+                <Content />
+              </div>
+            </section>
+          )
+        }
+
+        {
+          data.contributions.length > 0 && (
+            <section aria-labelledby="contrib-heading" class="space-y-5">
+              <h2 id="contrib-heading" class="eyebrow">My contributions</h2>
+              <ul class="divide-y divide-border rounded-lg border border-border">
+                {data.contributions.map((item) => (
+                  <li class="flex items-start gap-3 px-5 py-3.5">
+                    <span aria-hidden="true" class="mt-2 size-1.5 shrink-0 bg-accent" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          data.video && (
+            <section aria-labelledby="video-heading" class="space-y-5">
+              <h2 id="video-heading" class="eyebrow">Gameplay</h2>
+              <ProjectVideo src={data.video.src} title={data.video.title} poster={data.video.poster} />
+            </section>
+          )
+        }
+
+        {
+          gallery.length > 0 && (
+            <section aria-labelledby="gallery-heading" class="space-y-5">
+              <h2 id="gallery-heading" class="eyebrow">Screenshots</h2>
+              <ul class="grid gap-4 sm:grid-cols-2">
+                {gallery.map((item) => (
+                  <li>
+                    <a href={item.full.src} class="group block overflow-hidden rounded-lg border border-border">
+                      <Image
+                        src={item.image}
+                        alt={item.alt}
+                        widths={[480, 800, 1200]}
+                        sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+                        class="aspect-video w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+                      />
+                      <span class="sr-only">(open full size)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="space-y-10 lg:sticky lg:top-24 lg:self-start" aria-label="Project details">
+        {
+          facts.length > 0 && (
+            <section aria-labelledby="facts-heading" class="space-y-4">
+              <h2 id="facts-heading" class="eyebrow">Project details</h2>
+              <dl class="divide-y divide-border rounded-lg border border-border">
+                {facts.map(({ label, value }) => (
+                  <div class="flex gap-4 px-5 py-3.5">
+                    <dt class="w-20 shrink-0 text-sm text-muted">{label}</dt>
+                    <dd class="text-sm">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )
+        }
+
+        {
+          data.tech.length > 0 && (
+            <section aria-labelledby="tech-heading" class="space-y-4">
+              <h2 id="tech-heading" class="eyebrow">Technology</h2>
+              <ul class="flex flex-wrap gap-2">
+                {data.tech.map((item) => (
+                  <li class="rounded-md border border-border px-3 py-1.5 text-sm">{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          data.credits.length > 0 && (
+            <section aria-labelledby="credits-heading" class="space-y-4">
+              <h2 id="credits-heading" class="eyebrow">Credits &amp; transparency</h2>
+              <ul class="space-y-2 text-sm text-muted">
+                {data.credits.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      next && (
+        <nav aria-label="More projects" class="mt-20 border-t border-border pt-8">
+          <a href={projectUrl(next)} class="group flex flex-col gap-1 sm:items-end sm:text-right">
+            <span class="eyebrow">Next project</span>
+            <span class="inline-flex items-center gap-2 font-display text-2xl font-semibold group-hover:text-accent sm:text-3xl">
+              {next.data.title}
+              <Icon name="arrow-right" class="size-6 transition-transform motion-safe:group-hover:translate-x-1" />
+            </span>
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

@@ -1,44 +1,47 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import Icon from './Icon.astro';
+import { Image } from 'astro:assets';
+import type { Project } from '../utils/projects';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
-  /** Link for a future case-study page (Part 3). */
+  project: Project;
+  /** Link to the project's case-study page. */
   href?: string;
   /** Heading level inside the page outline. */
   headingLevel?: 'h2' | 'h3';
+  /** "compact" hides the image (used for software projects). */
+  variant?: 'default' | 'compact';
 }
 
-const { project, href, headingLevel: Heading = 'h3' } = Astro.props;
-const { title, summary, engine, role, year, status, tags, cover, links } = project.data;
-const meta = [engine, year?.toString(), status].filter(Boolean);
+const { project, href, headingLevel: Heading = 'h3', variant = 'default' } = Astro.props;
+const { title, summary, engine, platform, projectType, status, tags, cover, coverAlt } =
+  project.data;
+const meta = [engine ?? platform, projectType, status].filter(Boolean);
 ---
 
 <article
   class="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[border-color,transform] duration-200 hover:border-muted/60 motion-safe:hover:-translate-y-1"
 >
-  <div class="relative aspect-video overflow-hidden border-b border-border bg-surface-2">
-    {
-      cover ? (
-        <img
-          src={cover}
-          alt=""
-          width="1600"
-          height="900"
-          loading="lazy"
-          decoding="async"
-          class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-        />
-      ) : (
-        <div class="dot-grid flex size-full items-center justify-center" aria-hidden="true">
-          <span class="font-display text-3xl font-bold tracking-tight text-text/15 sm:text-4xl">
-            {engine ?? title}
-          </span>
-        </div>
-      )
-    }
-  </div>
+  {
+    variant === 'default' && (
+      <div class="relative aspect-video overflow-hidden border-b border-border bg-surface-2">
+        {cover ? (
+          <Image
+            src={cover}
+            alt={coverAlt ?? ''}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw"
+            class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div class="dot-grid flex size-full items-center justify-center p-6" aria-hidden="true">
+            <span class="text-center font-display text-3xl font-bold tracking-tight text-text/15 sm:text-4xl">
+              {title}
+            </span>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   <div class="flex flex-1 flex-col gap-3 p-5 sm:p-6">
     {
@@ -51,7 +54,7 @@ const meta = [engine, year?.toString(), status].filter(Boolean);
     <Heading class="font-display text-xl font-semibold leading-tight">
       {
         href ? (
-          <a href={href} class="after:absolute after:inset-0 hover:text-accent">
+          <a href={href} class="after:absolute after:inset-0 group-hover:text-accent">
             {title}
           </a>
         ) : (
@@ -60,33 +63,12 @@ const meta = [engine, year?.toString(), status].filter(Boolean);
       }
     </Heading>
     <p class="text-muted">{summary}</p>
-    {role && <p class="text-sm text-muted"><span class="text-text">Role:</span> {role}</p>}
     {
       tags.length > 0 && (
-        <ul class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted" aria-label="Tags">
+        <ul class="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-1 text-sm text-muted" aria-label="Tags">
           {tags.map((tag) => (
             <li>
               <span class="text-accent" aria-hidden="true">/</span> {tag}
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    {
-      links.length > 0 && (
-        <ul class="relative z-10 mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-2">
-          {links.map((link) => (
-            <li>
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-11 items-center gap-1 font-display text-sm font-medium text-text underline-offset-4 hover:text-accent hover:underline"
-              >
-                {link.label}
-                <Icon name="arrow-up-right" class="size-3.5" />
-                <span class="sr-only">(opens in a new tab)</span>
-              </a>
             </li>
           ))}
         </ul>

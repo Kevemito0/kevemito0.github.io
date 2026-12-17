@@ -54,19 +54,23 @@ The production URL is set in `astro.config.mjs` (`site`). Because this is a user
 ├── .github/workflows/deploy.yml   # GitHub Pages deployment
 ├── public/                        # Copied to the site as-is
 │   ├── documents/                 # e.g. resume PDF
+│   ├── videos/                    # Small, compressed gameplay videos (optional)
 │   ├── games/                     # Web builds of games (Godot / Unity)
 │   ├── images/                    # Project images
 │   └── favicon.svg
 ├── src/
 │   ├── components/                # Reusable UI (see "Design system")
+│   ├── assets/projects/           # Original project screenshots (optimized at build)
 │   ├── content/projects/          # One Markdown file per project
 │   ├── content.config.ts          # Content collection schema
 │   ├── layouts/BaseLayout.astro   # Shared page shell (head, header, nav, footer)
-│   ├── pages/                     # File-based routes: /, /about, /projects, /play
-│   ├── site.config.ts             # Name, verified links, resume, game settings
+│   ├── pages/                     # Routes: /, /about, /projects, /projects/<slug>, /play
+│   ├── site.config.ts             # Name, links, CV, About content, game settings
+│   ├── utils/projects.ts          # Load + sort projects
 │   └── styles/global.css          # Design tokens + Tailwind entry point
 ├── astro.config.mjs
 ├── AGENTS.md                      # Rules for AI coding sessions
+├── CONTENT_GUIDE.md               # How to edit content
 └── package.json
 ```
 
@@ -76,7 +80,7 @@ The production URL is set in `astro.config.mjs` (`site`). Because this is a user
 - **Components** (`src/components/`):
   - `Button` — primary / secondary / ghost; renders a link or a button.
   - `SectionHeading` — eyebrow label, heading, optional "view all" link.
-  - `ProjectCard` — cover image (or placeholder), meta, tags, links; takes an optional `href` for future case-study pages.
+  - `ProjectCard` — cover image (or placeholder), meta, and tags; links to the case-study page. `ProjectVideo` — click-to-load gameplay video (local file or YouTube embed).
   - `EmptyState` — shown when a list has no entries yet.
   - `SiteNav` (collapsible on mobile) and `SiteFooter`.
   - `PlayFeature` (home page section), `GameViewport` (framed game screen), `GameStatus` (under-development / thumbnail), `GameEmbed` (click-to-load iframe + fullscreen).
@@ -89,14 +93,9 @@ The production URL is set in `astro.config.mjs` (`site`). Because this is a user
 
 ## Adding portfolio content
 
-Projects live in `src/content/projects/` as Markdown files; the schema is in `src/content.config.ts`.
+See **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)** — step-by-step instructions for adding a game, editing project text, adding screenshots and videos, updating the CV and social links, and featuring projects on the homepage.
 
-1. Copy `src/content/projects/_template.md` to e.g. `src/content/projects/my-game.md` (files starting with `_` are ignored).
-2. Fill in the frontmatter with real details and write the description in Markdown.
-3. Put images in `public/images/my-game/` and reference them as `/images/my-game/cover.png`.
-4. Set `draft: false` to publish. Run `npm run check` — invalid frontmatter fails the check.
-
-Documents such as a resume go in `public/documents/` and are linked as `/documents/<file>.pdf`.
+In short: projects are Markdown files in `src/content/projects/` (schema in `src/content.config.ts`), each with a generated case-study page at `/projects/<file-name>/`; screenshots go in `src/assets/projects/<project>/` and are converted to WebP at build time; personal information lives in `src/site.config.ts`.
 
 ## Integrating a web game
 
