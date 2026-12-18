@@ -45,8 +45,8 @@ export const site = {
  */
 export const about = {
   bio: [
-    "I'm a Computer Engineering graduate from Bahçeşehir University, focused on game development and game design. I work with Unity, Godot, and Roblox, and I'm most interested in the space where programming and design meet.",
-    'My projects range from a released multiplayer game on Roblox to game jam entries and team demos, where I have worked on gameplay programming, game design, technical art, visual effects, and optimization.',
+    "I'm a Computer Engineering graduate from Bahçeşehir University with hands-on experience in software development and a strong passion for game development. I work mainly in C# and Unity, and also build with Godot and Roblox — I'm most interested in the space where programming and design meet.",
+    'My projects range from a released multiplayer game on Roblox to game jam entries and team demos, where I have worked on gameplay programming, game design, technical art, visual effects, and optimization. Internships in backend and application development have given me a solid software engineering foundation.',
   ],
 
   interests: [
@@ -66,19 +66,85 @@ export const about = {
   ] as { degree: string; school: string; period: string; details?: string }[],
 
   /** e.g. { title: 'Software Engineering Intern', organization: 'Company', period: 'Summer 2023', details: '…' } */
-  internships: [] as { title: string; organization: string; period: string; details?: string }[],
+  internships: [
+    {
+      title: 'Intern — Transformation Office',
+      organization: 'Migros',
+      period: 'August 2024 – September 2024',
+      details:
+        'Designed and developed a microservice-based product and barcode management system, implementing RESTful APIs with Spring Boot integrated with a PostgreSQL database.',
+    },
+    {
+      title: 'Intern — Application Support Department',
+      organization: 'Tedi',
+      period: 'October 2024 – December 2024',
+      details:
+        'Worked in C# with object-oriented design, built and optimized data-driven systems with SQL and Entity Framework, improved interactive UI (DataGrid views, dynamic filtering, double buffering, PDF export), and practiced debugging, optimization, and refactoring.',
+    },
+  ] as { title: string; organization: string; period: string; details?: string }[],
 
-  /** Courses, bootcamps, certificates, e.g. { title: 'Course name', organization: 'Provider', period: '2023' } */
-  training: [] as { title: string; organization: string; period: string; details?: string }[],
+  /** Courses, events, certificates, e.g. { title: 'Course name', organization: 'Provider', period: '2023' } */
+  training: [
+    {
+      title: 'Unity U/Day Istanbul',
+      organization: 'Unity',
+      period: 'November 2024',
+      details:
+        "Attended Unity's first official U/Day Istanbul, focusing on Unity 6 features, game performance optimization, and industry insights.",
+    },
+    { title: 'Future AI Summit Istanbul', organization: '', period: 'April 2024' },
+    {
+      title: 'Requirements Gathering for Secure Software Development',
+      organization: 'University of Colorado System',
+      period: 'November 2023',
+    },
+    {
+      title: 'Introduction to Structured Query Language (SQL)',
+      organization: 'University of Michigan',
+      period: 'November 2023',
+    },
+    { title: 'Analysis of Algorithms', organization: 'Princeton University', period: 'November 2023' },
+  ] as { title: string; organization: string; period: string; details?: string }[],
 
   /** Grouped skills, e.g. { group: 'Programming', items: ['C#', 'C++'] } */
-  skills: [{ group: 'Game engines', items: ['Unity', 'Godot', 'Roblox'] }] as {
-    group: string;
-    items: string[];
-  }[],
+  skills: [
+    { group: 'Programming languages', items: ['C#', 'Java', 'C++', 'Python'] },
+    {
+      group: 'Game development',
+      items: [
+        'Unity (2D/3D)',
+        'URP',
+        'Shader Graph',
+        'HLSL (basics)',
+        'Godot',
+        'Roblox',
+        'Gameplay programming',
+        'Optimization',
+        'UI systems',
+        'Cross-disciplinary collaboration',
+      ],
+    },
+    {
+      group: 'Software development',
+      items: [
+        'Object-oriented programming',
+        'Design patterns',
+        'Clean code',
+        'Debugging',
+        'Algorithms & data structures',
+      ],
+    },
+    { group: 'Databases', items: ['SQL Server', 'PostgreSQL', 'Firebase Realtime Database'] },
+    { group: 'Frameworks', items: ['Spring Boot', 'Entity Framework'] },
+    { group: 'Tools & version control', items: ['Git', 'GitHub', 'Postman', 'Plastic SCM'] },
+  ] as { group: string; items: string[] }[],
 
   /** e.g. { language: 'Turkish', level: 'Native' } */
-  languages: [] as { language: string; level: string }[],
+  languages: [
+    { language: 'Turkish', level: 'Native' },
+    { language: 'English', level: 'Proficient (Advanced)' },
+    { language: 'Italian', level: 'Intermediate' },
+  ] as { language: string; level: string }[],
 };
 
 /**
